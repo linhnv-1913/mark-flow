@@ -1,41 +1,32 @@
-import React, { useRef } from "react";
-import { Download, Upload, Monitor, PenLine, FileText } from "lucide-react";
+import React from "react";
+import { Download, Monitor, PenLine, FileText, PanelLeft, PanelLeftClose } from "lucide-react";
 
 export type ViewMode = "split" | "editor" | "preview";
 
 interface ToolbarProps {
   viewMode: ViewMode;
   onViewModeChange: (mode: ViewMode) => void;
-  onImport: (content: string) => void;
   onExport: () => void;
+  isSidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  fileName: string;
+  onFileNameChange: (newName: string) => void;
 }
 
-export function Toolbar({ viewMode, onViewModeChange, onImport, onExport }: ToolbarProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const content = event.target?.result;
-      if (typeof content === "string") {
-        onImport(content);
-      }
-    };
-    reader.readAsText(file);
-    // Reset input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  };
-
+export function Toolbar({ viewMode, onViewModeChange, onExport, isSidebarOpen, onToggleSidebar, fileName, onFileNameChange }: ToolbarProps) {
   return (
     <div className="flex items-center justify-between px-4 py-3 bg-white border-b border-gray-200">
       <div className="flex items-center space-x-2">
+        <button onClick={onToggleSidebar} className="p-1.5 text-gray-500 hover:bg-gray-100 rounded-md transition-colors" title="Toggle Sidebar">
+          {isSidebarOpen ? <PanelLeftClose className="w-5 h-5" /> : <PanelLeft className="w-5 h-5" />}
+        </button>
         <FileText className="w-5 h-5 text-gray-800" />
-        <h1 className="font-semibold text-gray-800 text-lg tracking-tight">MarkFlow</h1>
+        <input 
+          type="text" 
+          value={fileName}
+          onChange={(e) => onFileNameChange(e.target.value)}
+          className="font-semibold text-gray-800 text-lg tracking-tight bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-blue-100 rounded px-1 min-w-[150px]"
+        />
       </div>
 
       <div className="flex items-center space-x-1 bg-gray-100 p-1 rounded-lg">
@@ -72,20 +63,6 @@ export function Toolbar({ viewMode, onViewModeChange, onImport, onExport }: Tool
       </div>
 
       <div className="flex items-center space-x-2">
-        <input
-          type="file"
-          accept=".md,.txt"
-          ref={fileInputRef}
-          onChange={handleFileChange}
-          className="hidden"
-        />
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          className="flex items-center px-3 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
-        >
-          <Upload className="w-4 h-4 mr-2" />
-          Import
-        </button>
         <button
           onClick={onExport}
           className="flex items-center px-3 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg hover:bg-gray-800 transition-colors"
