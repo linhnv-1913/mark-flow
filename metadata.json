@@ -1,0 +1,6 @@
+{
+  "name": "Markdown Editor & Preview",
+  "description": "A web-based Markdown editor with live preview, import, export, and GitHub Pages support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
