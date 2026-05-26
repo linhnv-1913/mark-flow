@@ -41,11 +41,36 @@ Inline \`code\` is also supported!
 Start typing to edit this document!
 `;
 
+const STORAGE_KEY_FILES = "markflow_files";
+const STORAGE_KEY_ACTIVE_FILE = "markflow_active_file";
+
 export default function App() {
-  const [files, setFiles] = useState<MarkdownFile[]>([
-    { id: "default", name: "untitled.md", content: DEFAULT_MARKDOWN }
-  ]);
-  const [activeFileId, setActiveFileId] = useState<string>("default");
+  const [files, setFiles] = useState<MarkdownFile[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY_FILES);
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse saved files", e);
+      }
+    }
+    return [{ id: "default", name: "untitled.md", content: DEFAULT_MARKDOWN }];
+  });
+  
+  const [activeFileId, setActiveFileId] = useState<string>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY_ACTIVE_FILE);
+    if (saved) return saved;
+    return "default";
+  });
+  
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_FILES, JSON.stringify(files));
+  }, [files]);
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY_ACTIVE_FILE, activeFileId);
+  }, [activeFileId]);
+
   const activeFile = files.find(f => f.id === activeFileId) || files[0];
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
